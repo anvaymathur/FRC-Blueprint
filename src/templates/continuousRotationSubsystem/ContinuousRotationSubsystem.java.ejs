@@ -1,18 +1,13 @@
-package frc.robot.subsystems.<%= name.toLowerCase()%>;
-
-// 5409: The Chargers
-// http://github.com/FRC5409
-
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+package first.robot.subsystems.<%= name.toLowerCase()%>;
 
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.units.measure.AngularVelocity;
 
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 
-
-public class <%= name.charAt(0).toUpperCase() + name.slice(1) %> extends SubsystemBase {
+public class <%= name.charAt(0).toUpperCase() + name.slice(1) %> implements Mechanism {
 
     private final <%= name.charAt(0).toUpperCase() + name.slice(1) %>IO                 io;
     private final <%= name.charAt(0).toUpperCase() + name.slice(1) %>InputsAutoLogged   inputs;
@@ -20,6 +15,8 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %> extends Subsyst
     public <%= name.charAt(0).toUpperCase() + name.slice(1) %>(<%= name.charAt(0).toUpperCase() + name.slice(1) %>IO io) {
         this.io = io;
         inputs = new <%= name.charAt(0).toUpperCase() + name.slice(1) %>InputsAutoLogged();
+
+        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
     /**
@@ -28,23 +25,32 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %> extends Subsyst
      * @param voltage voltage value
      */
     public Command setVoltage(double voltage) {
-        return Commands.runOnce(() -> io.setVoltage(voltage), this);
+        return run(coroutine -> io.setVoltage(voltage))
+            .named("Set Voltage");
     }
 
     /**
      * Sets the angular velocity of the <%= name.charAt(0).toUpperCase() + name.slice(1) %>
      *
+     * Command ends once the <%= name.charAt(0).toUpperCase() + name.slice(1) %> is within
+     * {@link <%= name.charAt(0).toUpperCase() + name.slice(1) %>Constants#SETPOINT_TOLERANCE} of the setpoint
+     *
      * @param setpoint setpoint value
+     * @param slot pid constants slot
      */
     public Command setSetpoint(AngularVelocity setpoint, int slot) {
-        return Commands.runOnce(() -> io.setSetpoint(setpoint, slot), this);
+        return run(coroutine -> {
+            io.setSetpoint(setpoint, slot);
+            coroutine.waitUntil(() -> isAtSetpoint(setpoint));
+        }).named("Set Setpoint");
     }
 
     /**
      * Stop motor
      */
     public Command stop() {
-        return Commands.runOnce(io::stopMotor, this);
+        return run(coroutine -> io.stopMotor())
+            .named("Stop");
     }
 
     /**
@@ -56,7 +62,16 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %> extends Subsyst
         return io.getVelocity();
     }
 
-    @Override
+    /**
+     * Checks whether the <%= name.charAt(0).toUpperCase() + name.slice(1) %> is within tolerance of a setpoint
+     *
+     * @param setpoint setpoint value
+     * @return true if the current velocity is within tolerance of the setpoint
+     */
+    public boolean isAtSetpoint(AngularVelocity setpoint) {
+        return getVelocity().isNear(setpoint, <%= name.charAt(0).toUpperCase() + name.slice(1) %>Constants.SETPOINT_TOLERANCE);
+    }
+
     public void periodic() {
         // This method will be called once per scheduler run
         io.updateInputs(inputs);

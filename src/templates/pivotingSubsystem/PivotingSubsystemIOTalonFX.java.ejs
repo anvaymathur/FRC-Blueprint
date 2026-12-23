@@ -1,8 +1,9 @@
-package frc.robot.subsystems.<%= name.toLowerCase()%>;
+package first.robot.subsystems.<%= name.toLowerCase()%>;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
@@ -13,11 +14,12 @@ import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
-import edu.wpi.first.units.measure.Voltage;
-import frc.robot.util.PhoenixUtil;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
+
+import first.robot.util.PhoenixUtil;
 
 public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOTalonFX implements <%= name.charAt(0).toUpperCase() + name.slice(1) %>IO {
 
@@ -47,11 +49,11 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOTalonFX implem
     private final StatusSignal<Current>     followerMotor<%= i %>StatorCurrent;
 <% } %>
 
-    public <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOTalonFX(int mainMotorCANid<% for (let i = 1; i <= numFollowers; i++) { %>, int followerMotor<%= i %>CANid<% } %>){
-        mainMotor = new TalonFX(mainMotorCANid);
+    public <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOTalonFX(int mainMotorCANid<% for (let i = 1; i <= numFollowers; i++) { %>, int followerMotor<%= i %>CANid<% } %>, CANBus canBus){
+        mainMotor = new TalonFX(mainMotorCANid, canBus);
 
 <% for (let i = 1; i <= numFollowers; i++) { %>
-        followerMotor<%= i %> = new TalonFX(followerMotor<%= i %>CANid);
+        followerMotor<%= i %> = new TalonFX(followerMotor<%= i %>CANid, canBus);
 <% } %>
 
         TalonFXConfigurator mainConfig = mainMotor.getConfigurator();

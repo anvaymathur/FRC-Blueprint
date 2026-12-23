@@ -1,19 +1,19 @@
-package frc.robot.subsystems.<%= name.toLowerCase()%>;
+package first.robot.subsystems.<%= name.toLowerCase()%>;
 
-import static edu.wpi.first.units.Units.*;
+import static org.wpilib.units.Units.*;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.simulation.ElevatorSim;
-import edu.wpi.first.wpilibj.simulation.RoboRioSim;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.simulation.ElevatorSim;
+import org.wpilib.simulation.RoboRioSim;
+import org.wpilib.units.measure.Distance;
 
 public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements <%= name.charAt(0).toUpperCase() + name.slice(1) %>IO {
     private final ElevatorSim   <%= name.charAt(0).toLowerCase() + name.slice(1) %>;
     private final PIDController pidController;
 
-    private boolean running;
+    private boolean isPidEnabled;
+    private double  appliedVoltage;
 
     public <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim() {
         <%= name.charAt(0).toLowerCase() + name.slice(1) %> = new ElevatorSim(
@@ -33,7 +33,8 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements
             <%= name.charAt(0).toUpperCase() + name.slice(1) %>Constants.SimConstants.SIM_PID_CONSTANTS.kD
         );
 
-        running = false;
+        isPidEnabled = false;
+        appliedVoltage = 0.0;
     }
 
     /**
@@ -43,7 +44,8 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements
      */
     @Override
     public void setVoltage(double volts) {
-        <%= name.charAt(0).toLowerCase() + name.slice(1) %>.setInputVoltage(volts);
+        isPidEnabled = false;
+        appliedVoltage = volts;
     }
 
     /**
@@ -51,7 +53,6 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements
      */
     @Override
     public void stopMotor() {
-        running = false;
         setVoltage(0);
     }
 
@@ -70,7 +71,7 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements
      */
     @Override
     public Distance getPosition() {
-        return Meters.of(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPositionMeters());
+        return Meters.of(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPosition());
     }
 
     /**
@@ -82,27 +83,26 @@ public class <%= name.charAt(0).toUpperCase() + name.slice(1) %>IOSim implements
     @Override
     public void setSetpoint(Distance setpoint, int slot) {
         pidController.setSetpoint(setpoint.in(Meters));
+        isPidEnabled = true;
     }
 
     @Override
     public void updateInputs(<%= name.charAt(0).toUpperCase() + name.slice(1) %>Inputs inputs){
-        double volts = 0.0;
-        double current = 0.0;
-        if (running) {
-            volts = MathUtil.clamp(
-                    pidController.calculate(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPositionMeters()) * 12,
+        double volts = appliedVoltage;
+        if (isPidEnabled) {
+            volts = Math.clamp(
+                    pidController.calculate(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPosition()) * 12,
                     -RoboRioSim.getVInVoltage(),
                     RoboRioSim.getVInVoltage()
             );
-            current = <%= name.charAt(0).toLowerCase() + name.slice(1) %>.getCurrentDrawAmps();
         }
         <%= name.charAt(0).toLowerCase() + name.slice(1) %>.setInputVoltage(volts);
         <%= name.charAt(0).toLowerCase() + name.slice(1) %>.update(0.02);
 
         inputs.is<%= name.charAt(0).toUpperCase() + name.slice(1) %>Connected = true;
         inputs.<%= name.charAt(0).toLowerCase() + name.slice(1) %>Voltage = Volts.of(volts);
-        inputs.<%= name.charAt(0).toLowerCase() + name.slice(1) %>Position = Meters.of(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPositionMeters());
-        inputs.<%= name.charAt(0).toLowerCase() + name.slice(1) %>SupplyCurrent = Amps.of(current);
+        inputs.<%= name.charAt(0).toLowerCase() + name.slice(1) %>Position = Meters.of(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getPosition());
+        inputs.<%= name.charAt(0).toLowerCase() + name.slice(1) %>SupplyCurrent = Amps.of(Math.abs(<%= name.charAt(0).toLowerCase() + name.slice(1) %>.getCurrentDraw()));
 
     }    
 }

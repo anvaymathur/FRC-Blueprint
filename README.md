@@ -4,7 +4,7 @@
 
 Instead of relying on rigid, static snippets or copying and pasting old code, FRC Blueprint provides a native, interactive state-machine wizard that guides you through the setup of standard robot mechanisms. It dynamically generates tailored, highly-structured boilerplate code, complete with hardware-specific configurations, dynamic follower motor logic, and WPILib physics simulation support. 
 
-Built with **AdvantageKit** and **Hardware-Specific IO Interfaces** in mind, this extension enforces best practices for Command-Based robot architectures right out of the box.
+Built with **AdvantageKit** and **Hardware-Specific IO Interfaces** in mind, this extension enforces best practices for WPILib 2027 **Commands v3** robot architectures right out of the box.
 
 ---
 
@@ -31,7 +31,7 @@ Specify your exact follower motor count, and the EJS templating engine will auto
 * Mirrored telemetry signals and `StatusSignal` refresh loops.
 
 ### Out-of-the-Box Simulation (IOSim)
-Develop your code before the robot is built. Every generated subsystem includes an `IOSim` implementation pre-configured with WPILib physics classes (`SingleJointedArmSim`, `FlywheelSim`, `ElevatorSim`). The extension automatically calculates the simulated `DCMotor` current limits and inertias based on your selected follower motor count.
+Develop your code before the robot is built. Every generated subsystem includes an `IOSim` implementation pre-configured with WPILib physics classes (`SingleJointedArmSim`, `FlywheelSim`, `ElevatorSim`). The extension automatically sizes the simulated `DCMotor` gearbox based on your selected follower motor count.
 
 ### Smart Workspace Memory
 Tired of clicking through the file explorer to find your `subsystems` folder? FRC Blueprint utilizes the VS Code Workspace Configuration API. The first time you generate a mechanism, it saves your target directory to `.vscode/settings.json`. The next time you run the command, it bypasses the folder selection entirely.
@@ -41,9 +41,9 @@ Tired of clicking through the file explorer to find your `subsystems` folder? FR
 ## Getting Started
 
 ### Prerequisites
-* **Visual Studio Code (WPILib):** Version `^1.102.0` or higher. It is highly recommended that you use the official **WPILib VS Code** installation provided by the FRC WPILib installer. You can download the latest release from the [WPILib GitHub Releases page](https://github.com/wpilibsuite/allwpilib/releases).
-* **FRC Toolchain:** Your project must be a Java-based WPILib project utilizing the **Command-Based Framework**.
-* **Dependencies:** TalonFX-generated files assume the presence of `CTRE Phoenix 6`, `AdvantageKit`, and WPILib standard math/physics libraries.
+* **Visual Studio Code (WPILib):** Version `^1.102.0` or higher. It is highly recommended that you use the official **WPILib 2027 VS Code** installation provided by the FRC WPILib installer. You can download the latest release from the [WPILib GitHub Releases page](https://github.com/wpilibsuite/allwpilib/releases).
+* **FRC Toolchain:** Your project must be a Java-based **WPILib 2027** project using **Commands v3** (`org.wpilib.command3`). Generated files use the `first.robot` package.
+* **Dependencies:** Generated files assume the 2027 versions of `CTRE Phoenix 6` and `AdvantageKit`, plus `PathPlannerLib` (for `PIDConstants`) and the WPILib standard math/physics libraries. TalonFX files also expect a `first.robot.util.PhoenixUtil` class and take a `CANBus` in their constructor.
 
 ### Installation
 1. Open VS Code.
@@ -70,9 +70,9 @@ Generating a new subsystem takes less than 10 seconds.
 If you generate a Pivoting Mechanism named `Arm` with 1 follower motor using TalonFX controllers, the extension generates the following architecture:
 
 ```text
-src/main/java/frc/robot/subsystems/
+src/main/java/first/robot/subsystems/
 └── arm/
-    ├── Arm.java                 (High-level Subsystem wrapper & Commands)
+    ├── Arm.java                 (Commands v3 Mechanism & Commands)
     ├── ArmConstants.java        (Hardware IDs, PID/Feedforward, Gear Ratios)
     ├── ArmIO.java               (Interface for AutoLogged inputs)
     ├── ArmIOSim.java            (WPILib SingleJointedArmSim implementation)
